@@ -1,0 +1,26 @@
+package com.light.server.domain.user;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity
+@Table(name = "users")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    @Column(nullable = false)
+    private String password; // BCrypt 암호화 저장
+
+    public User(String email, String password) {
+        this.email = email;
+        this.password = password;
+    }
+}

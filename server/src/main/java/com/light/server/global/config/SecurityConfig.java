@@ -1,4 +1,4 @@
-package com.light.server.config;
+package com.light.server.global.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,8 +14,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
-@Configuration   // 설정 클래스
-@EnableWebSecurity // Spring Security 활성화
+@Configuration
+@EnableWebSecurity
 public class SecurityConfig {
 
     @Bean

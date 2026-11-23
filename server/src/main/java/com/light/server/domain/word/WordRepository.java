@@ -1,6 +1,5 @@
-package com.light.server.repository;
+package com.light.server.domain.word;
 
-import com.light.server.entity.Word;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface WordRepository extends JpaRepository<Word, Long> {
