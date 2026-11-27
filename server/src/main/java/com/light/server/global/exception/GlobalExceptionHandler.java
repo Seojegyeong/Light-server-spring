@@ -1,6 +1,8 @@
 // 애플리케이션 전역 예외를 처리해 클라이언트에게 적절한 HTTP 응답을 반환하는 핸들러
 package com.light.server.global.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -19,6 +21,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleAppException(AppException e) {
         return ResponseEntity.status(e.getStatus())
                 .body(Map.of("message", e.getMessage()));
+    }
+
+    // 동시 회원가입 경쟁 조건에서 DB unique 제약 위반 시 409로 매핑
+    // existsByEmail 체크와 save() 사이에 끼어든 요청이 DataIntegrityViolationException을 던질 수 있음
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, String>> handleDataIntegrityViolation(DataIntegrityViolationException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("message", "이미 사용 중인 이메일입니다."));
     }
 
     // @Validated 검증 실패 처리 → 400 Bad Request + 필드별 오류 메시지 반환
