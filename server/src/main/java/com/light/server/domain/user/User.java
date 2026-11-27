@@ -1,3 +1,4 @@
+// users 테이블과 매핑되는 유저 엔티티
 package com.light.server.domain.user;
 
 import jakarta.persistence.*;
