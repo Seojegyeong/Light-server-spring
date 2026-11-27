@@ -73,7 +73,7 @@ URL에 동사 사용을 지적한다. 리소스는 명사로 표현한다.
 Entity를 Response Body로 직접 반환하면 지적한다. 별도 DTO를 사용해 필요한 필드만 노출해야 한다.
 
 ### @Valid 누락
-`@RequestBody`를 받는 Controller 파라미터에 `@Valid`가 없으면 지적한다.
+검증 제약조건이 있는 입력 DTO를 `@RequestBody`로 받는 Controller 파라미터에 `@Valid`(또는 컨트롤러 수준의 `@Validated`)가 없으면 지적한다.
 
 ---
 
