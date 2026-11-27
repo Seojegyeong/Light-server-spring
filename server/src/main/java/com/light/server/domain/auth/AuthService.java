@@ -6,8 +6,10 @@ import com.light.server.domain.auth.dto.LoginResponse;
 import com.light.server.domain.auth.dto.SignupRequest;
 import com.light.server.domain.user.User;
 import com.light.server.domain.user.UserRepository;
+import com.light.server.global.exception.AppException;
 import com.light.server.global.jwt.JwtUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +33,7 @@ public class AuthService {
 
         // 같은 이메일로 이미 가입된 유저가 있으면 예외 발생 → 회원가입 중단
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("이미 사용 중인 이메일입니다.");
+            throw new AppException(HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다.");
         }
 
         // 이메일과 BCrypt로 암호화한 비밀번호로 User 객체 생성
@@ -51,12 +53,12 @@ public class AuthService {
         // 이메일로 유저 조회
         // → 없으면 orElseThrow()가 예외 발생 (계정 존재 여부를 숨기기 위해 공통 메시지 사용)
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException(LOGIN_FAIL_MESSAGE));
+                .orElseThrow(() -> new AppException(HttpStatus.UNAUTHORIZED, LOGIN_FAIL_MESSAGE));
 
         // 입력한 평문 비밀번호와 DB에 저장된 BCrypt 암호화 비밀번호 비교
         // passwordEncoder.matches(평문, 암호화된값) → 일치하면 true, 아니면 false
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException(LOGIN_FAIL_MESSAGE);
+            throw new AppException(HttpStatus.UNAUTHORIZED, LOGIN_FAIL_MESSAGE);
         }
 
         // 비밀번호 검증 통과 → 이메일을 담은 JWT 토큰 생성

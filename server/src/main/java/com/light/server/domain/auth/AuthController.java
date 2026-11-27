@@ -24,7 +24,6 @@ public class AuthController {
     // 회원가입 요청 처리 - 성공 시 200 OK (body 없음)
     @PostMapping("/signup")
     public ResponseEntity<Void> signup(@Validated @RequestBody SignupRequest request) {
-        // @Validated: DTO의 @NotBlank·@Email·@Size 조건을 먼저 검증, 실패 시 400 Bad Request 자동 반환
         authService.signup(request);
         return ResponseEntity.ok().build(); // 반환할 데이터 없으므로 body 없이 200만 반환
     }
