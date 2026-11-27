@@ -1,3 +1,4 @@
+// Spring Security 보안 규칙 및 JWT 필터를 설정하는 설정 클래스
 package com.light.server.global.config;
 
 import com.light.server.global.jwt.JwtAuthenticationFilter;
@@ -40,6 +41,7 @@ public class SecurityConfig {
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
+
     }
 
     @Bean

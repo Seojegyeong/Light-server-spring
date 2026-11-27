@@ -1,3 +1,4 @@
+// 회원가입 요청 데이터를 담는 DTO
 package com.light.server.domain.auth.dto;
 
 import jakarta.validation.constraints.Email;
