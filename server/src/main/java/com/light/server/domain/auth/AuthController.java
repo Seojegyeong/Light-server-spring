@@ -4,6 +4,7 @@ package com.light.server.domain.auth;
 import com.light.server.domain.auth.dto.LoginRequest;
 import com.light.server.domain.auth.dto.LoginResponse;
 import com.light.server.domain.auth.dto.SignupRequest;
+import com.light.server.global.apiPayload.CustomResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -21,17 +22,17 @@ public class AuthController {
     private final AuthService authService;
 
     // POST /api/auth/signup
-    // 회원가입 요청 처리 - 성공 시 200 OK (body 없음)
+    // 회원가입 요청 처리 - 성공 시 200 OK (반환 데이터 없음)
     @PostMapping("/signup")
-    public ResponseEntity<Void> signup(@Validated @RequestBody SignupRequest request) {
+    public ResponseEntity<CustomResponse<Void>> signup(@Validated @RequestBody SignupRequest request) {
         authService.signup(request);
-        return ResponseEntity.ok().build(); // 반환할 데이터 없으므로 body 없이 200만 반환
+        return ResponseEntity.ok(CustomResponse.onSuccess(null));
     }
 
     // POST /api/auth/login
     // 로그인 요청 처리 - 성공 시 200 OK + JWT 토큰 반환
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@Validated @RequestBody LoginRequest request) {
-        return ResponseEntity.ok(authService.login(request));
+    public ResponseEntity<CustomResponse<LoginResponse>> login(@Validated @RequestBody LoginRequest request) {
+        return ResponseEntity.ok(CustomResponse.onSuccess(authService.login(request)));
     }
 }
