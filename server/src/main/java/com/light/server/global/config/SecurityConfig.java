@@ -35,6 +35,7 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()       // 회원가입, 로그인은 누구나
+                .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll() // Swagger UI
                 .anyRequest().authenticated()                      // 나머지는 인증 필요
             )
             // UsernamePasswordAuthenticationFilter 앞에 JWT 필터 삽입
