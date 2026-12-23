@@ -3,6 +3,8 @@ package com.light.server.global.config;
 
 import com.light.server.global.jwt.JwtAuthenticationFilter;
 import com.light.server.global.jwt.JwtUtil;
+import com.light.server.global.security.CustomAccessDeniedHandler;
+import com.light.server.global.security.CustomAuthenticationEntryPoint;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,6 +27,8 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtUtil jwtUtil;
+    private final CustomAuthenticationEntryPoint authenticationEntryPoint;
+    private final CustomAccessDeniedHandler accessDeniedHandler;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -38,8 +42,10 @@ public class SecurityConfig {
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll() // Swagger UI
                 .anyRequest().authenticated()                      // 나머지는 인증 필요
             )
-            // UsernamePasswordAuthenticationFilter 앞에 JWT 필터 삽입
-            // → Spring Security 기본 인증 처리 전에 JWT로 먼저 인증 정보를 등록
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint(authenticationEntryPoint)   // 401
+                .accessDeniedHandler(accessDeniedHandler)              // 403
+            )
             .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
