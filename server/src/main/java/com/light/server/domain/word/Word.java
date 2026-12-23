@@ -1,5 +1,6 @@
 package com.light.server.domain.word;
 
+import com.light.server.domain.term.Term;
 import com.light.server.domain.user.User;
 import jakarta.persistence.*;
 import lombok.*;
@@ -8,7 +9,9 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "words")
+@Table(name = "words", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"user_id", "term_id"})
+})
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Word {
@@ -19,21 +22,18 @@ public class Word {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id")
-    private User user; // N:1
+    private User user;
 
-    @Column(nullable = false)
-    private String word;
-
-    @Column(nullable = false)
-    private String meaning;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "term_id")
+    private Term term;
 
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;
 
-    public Word(User user, String word, String meaning) {
+    public Word(User user, Term term) {
         this.user = user;
-        this.word = word;
-        this.meaning = meaning;
+        this.term = term;
     }
 }
