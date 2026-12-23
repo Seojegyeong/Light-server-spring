@@ -41,6 +41,7 @@ bin/
 
 # Env
 server/.env
+server/src/main/resources/application-local.yml
 
 # Claude
 .claude/
