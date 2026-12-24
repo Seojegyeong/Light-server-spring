@@ -18,24 +18,37 @@ repositories {
 }
 
 dependencies {
-	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-	implementation 'org.springframework.boot:spring-boot-starter-security'
-	implementation 'org.springframework.boot:spring-boot-starter-validation'
-	implementation 'org.springframework.boot:spring-boot-starter-web'
+	// Spring Boot 핵심 스타터
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'   // JPA (ORM)
+	implementation 'org.springframework.boot:spring-boot-starter-security'   // Spring Security
+	implementation 'org.springframework.boot:spring-boot-starter-validation' // 요청 값 검증 (@Valid)
+	implementation 'org.springframework.boot:spring-boot-starter-web'        // REST API
+
+	// Lombok — 반복 코드(getter, 생성자 등) 자동 생성
 	compileOnly 'org.projectlombok:lombok'
-	runtimeOnly 'com.mysql:mysql-connector-j'
-	implementation 'org.flywaydb:flyway-core'
-	implementation 'org.flywaydb:flyway-mysql'
 	annotationProcessor 'org.projectlombok:lombok'
+
+	// DB
+	runtimeOnly 'com.mysql:mysql-connector-j'      // MySQL 드라이버
+	implementation 'org.flywaydb:flyway-core'      // DB 마이그레이션
+	implementation 'org.flywaydb:flyway-mysql'     // Flyway MySQL 방언
+
+	// JWT 인증
+	implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
+	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+
+	// Swagger UI (/swagger-ui.html)
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0'
+
+	// Claude(Anthropic) API 클라이언트
+	implementation 'com.anthropic:anthropic-java:2.34.0'
+
+	// 테스트
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testCompileOnly 'org.projectlombok:lombok'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testAnnotationProcessor 'org.projectlombok:lombok'
-	implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
-	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
-	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
-	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0'
-	implementation 'com.anthropic:anthropic-java:2.34.0'
 }
 
 tasks.named('test') {
