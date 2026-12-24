@@ -13,3 +13,7 @@ jwt:
   secret: ${JWT_SECRET}
   expiration: ${JWT_EXPIRATION}
 
+anthropic:
+  api:
+    key: ${ANTHROPIC_API_KEY}
+
