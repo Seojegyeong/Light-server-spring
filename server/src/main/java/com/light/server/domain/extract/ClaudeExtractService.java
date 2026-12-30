@@ -186,8 +186,8 @@ public class ClaudeExtractService {
 
     // XSS·프롬프트 인젝션 방지를 위해 <> 제거 및 길이 제한
     private String sanitize(String text, int maxLength) {
-        return text.replace("<", "").replace(">", "").trim()
-                .substring(0, Math.min(text.length(), maxLength));
+        String cleaned = text.replace("<", "").replace(">", "").trim();
+        return cleaned.substring(0, Math.min(cleaned.length(), maxLength));
     }
 
     // Claude가 가끔 응답을 ```json ... ``` 형식으로 감싸는 경우 제거
