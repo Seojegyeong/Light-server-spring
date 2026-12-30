@@ -1,23 +1,25 @@
 // 회원가입 요청 데이터를 담는 DTO
 package com.light.server.domain.auth.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-
-@Getter // 모든 필드의 getter 메서드를 자동 생성
-@NoArgsConstructor // 파라미터 없는 기본 생성자를 자동 생성
-
+@Schema(description = "회원가입 요청")
+@Getter
+@NoArgsConstructor
 public class SignupRequest {
 
-    @NotBlank // 빈 문자열, 공백만 있는 문자열 거부
-    @Email // 이메일 형식 검사(@ 없으면 거부)
+    @Schema(description = "이메일 주소", example = "user@example.com")
+    @NotBlank
+    @Email
     private String email;
 
+    @Schema(description = "비밀번호 (최소 8자)", example = "password123")
     @NotBlank
-    @Size(min = 8) // 8자 미만이면 거부
+    @Size(min = 8)
     private String password;
 }
