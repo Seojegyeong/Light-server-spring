@@ -13,3 +13,7 @@ jwt:
   secret: ${JWT_SECRET}
   expiration: ${JWT_EXPIRATION}
 
+aes:
+  secret:
+    key: ${AES_SECRET_KEY}
+
