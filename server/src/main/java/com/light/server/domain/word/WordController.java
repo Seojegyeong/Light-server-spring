@@ -36,10 +36,10 @@ public class WordController {
 
     // DELETE /api/words/{id} — 단어장에서 용어 삭제 (JWT 인증 필요)
     @DeleteMapping("/{id}")
-    public ResponseEntity<CustomResponse<Void>> deleteWord(
+    public ResponseEntity<Void> deleteWord(
             @PathVariable Long id,
             Principal principal) {
         wordService.deleteWord(principal.getName(), id);
-        return ResponseEntity.ok(CustomResponse.onSuccess(null));
+        return ResponseEntity.noContent().build();
     }
 }
