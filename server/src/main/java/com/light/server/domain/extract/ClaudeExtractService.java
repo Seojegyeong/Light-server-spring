@@ -8,7 +8,9 @@ import com.anthropic.models.messages.MessageCreateParams;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.light.server.domain.extract.dto.ExtractedTermResponse;
+import com.light.server.domain.term.Term;
 import com.light.server.domain.term.TermRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -70,10 +72,10 @@ public class ClaudeExtractService {
         List<ExtractedTermResponse> result = new ArrayList<>();
         for (String name : termNames) {
             try {
-                // DB에 있으면 기존 데이터 사용, 없으면 Claude로 생성 (DB에 저장하지 않음)
+                // DB에 있으면 기존 데이터 사용, 없으면 Claude로 생성 후 DB에 저장
                 ExtractedTermResponse response = termRepository.findByNameIgnoreCase(name)
                         .map(ExtractedTermResponse::from)
-                        .orElseGet(() -> generateTermResponse(name, client));
+                        .orElseGet(() -> generateAndSaveTerm(name, client));
                 result.add(response);
             } catch (Exception e) {
                 // 개별 용어 처리 실패 시 해당 용어만 건너뜀
@@ -114,8 +116,8 @@ public class ClaudeExtractService {
         }
     }
 
-    // 2단계: DB에 없는 용어를 Claude로 생성해 DTO로 반환 (id=null)
-    private ExtractedTermResponse generateTermResponse(String termName, AnthropicClient client) {
+    // 2단계: DB에 없는 용어를 Claude로 생성해 terms 테이블에 저장 후 반환
+    private ExtractedTermResponse generateAndSaveTerm(String termName, AnthropicClient client) {
         String userMessage = "<term>%s</term>".formatted(sanitize(termName, 30));
         // temperature=0.2로 설명 일관성 유지
         String response = callClaude(client, TERM_SYSTEM_PROMPT, userMessage, 512L, 0.2);
@@ -145,7 +147,16 @@ public class ClaudeExtractService {
                 });
             }
 
-            return new ExtractedTermResponse(null, termName, category, description, example, aliases);
+            // DB에 저장해 ID를 부여 — 단어장 저장 및 중복 추출 시 재사용 가능
+            try {
+                Term saved = termRepository.save(new Term(termName, category, description, example, aliases));
+                return ExtractedTermResponse.from(saved);
+            } catch (DataIntegrityViolationException e) {
+                // 동시 요청으로 이미 저장된 경우 기존 항목 반환
+                return termRepository.findByNameIgnoreCase(termName)
+                        .map(ExtractedTermResponse::from)
+                        .orElseThrow();
+            }
         } catch (Exception e) {
             throw new RuntimeException("용어 응답 파싱 실패: " + termName, e);
         }
