@@ -1,6 +1,7 @@
 package com.light.server.domain.extract;
 
 import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
 import com.anthropic.core.JsonValue;
 import com.anthropic.models.messages.Message;
 import com.anthropic.models.messages.MessageCreateParams;
@@ -55,13 +56,16 @@ public class ClaudeExtractService {
 
             name을 제외한 {category, description, aliases, example} 단일 JSON 객체로만 출력한다.""";
 
-    private final AnthropicClient anthropicClient;
     private final TermRepository termRepository;
     private final ObjectMapper objectMapper;
 
     // 기사에서 용어를 추출하고, 용어별로 DB 조회 또는 Claude 생성 후 반환
-    public List<ExtractedTermResponse> extractTerms(String articleText) {
-        List<String> termNames = extractTermNamesFromArticle(articleText);
+    public List<ExtractedTermResponse> extractTerms(String articleText, String anthropicApiKey) {
+        // 요청마다 사용자의 API 키로 클라이언트를 생성
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+                .apiKey(anthropicApiKey)
+                .build();
+        List<String> termNames = extractTermNamesFromArticle(articleText, client);
 
         List<ExtractedTermResponse> result = new ArrayList<>();
         for (String name : termNames) {
@@ -69,7 +73,7 @@ public class ClaudeExtractService {
                 // DB에 있으면 기존 데이터 사용, 없으면 Claude로 생성 (DB에 저장하지 않음)
                 ExtractedTermResponse response = termRepository.findByNameIgnoreCase(name)
                         .map(ExtractedTermResponse::from)
-                        .orElseGet(() -> generateTermResponse(name));
+                        .orElseGet(() -> generateTermResponse(name, client));
                 result.add(response);
             } catch (Exception e) {
                 // 개별 용어 처리 실패 시 해당 용어만 건너뜀
@@ -80,7 +84,7 @@ public class ClaudeExtractService {
     }
 
     // 1단계: 기사 텍스트를 Claude에 보내 금융 용어 이름 목록을 추출
-    private List<String> extractTermNamesFromArticle(String articleText) {
+    private List<String> extractTermNamesFromArticle(String articleText, AnthropicClient client) {
         String sanitizedText = sanitize(articleText, 10000);
         String userMessage = """
                 <article>%s</article>
@@ -88,7 +92,7 @@ public class ClaudeExtractService {
                 예시: ["PER", "채권수익률", "양적완화"]
                 """.formatted(sanitizedText);
 
-        String response = callClaude(EXTRACT_SYSTEM_PROMPT, userMessage, 1024L, null);
+        String response = callClaude(client, EXTRACT_SYSTEM_PROMPT, userMessage, 1024L, null);
 
         try {
             String json = stripMarkdown(response.trim());
@@ -111,10 +115,10 @@ public class ClaudeExtractService {
     }
 
     // 2단계: DB에 없는 용어를 Claude로 생성해 DTO로 반환 (id=null)
-    private ExtractedTermResponse generateTermResponse(String termName) {
+    private ExtractedTermResponse generateTermResponse(String termName, AnthropicClient client) {
         String userMessage = "<term>%s</term>".formatted(sanitize(termName, 30));
         // temperature=0.2로 설명 일관성 유지
-        String response = callClaude(TERM_SYSTEM_PROMPT, userMessage, 512L, 0.2);
+        String response = callClaude(client, TERM_SYSTEM_PROMPT, userMessage, 512L, 0.2);
 
         try {
             String json = stripMarkdown(response.trim());
@@ -148,7 +152,7 @@ public class ClaudeExtractService {
     }
 
     // Claude API 호출 - temperature가 null이면 기본값(랜덤성 최대) 사용
-    private String callClaude(String systemPrompt, String userMessage, long maxTokens, Double temperature) {
+    private String callClaude(AnthropicClient client, String systemPrompt, String userMessage, long maxTokens, Double temperature) {
         MessageCreateParams.Builder builder = MessageCreateParams.builder()
                 .model(MODEL)
                 .maxTokens(maxTokens)
@@ -160,7 +164,7 @@ public class ClaudeExtractService {
             builder.additionalBodyProperties(java.util.Map.of("temperature", JsonValue.from(temperature)));
         }
 
-        Message message = anthropicClient.messages().create(builder.build());
+        Message message = client.messages().create(builder.build());
 
         return message.content().stream()
                 .flatMap(block -> block.text().stream())

@@ -20,8 +20,15 @@ public class User {
     @Column(nullable = false)
     private String password; // BCrypt 암호화 저장
 
+    @Column(name = "anthropic_api_key")
+    private String anthropicApiKey; // 사용자가 직접 발급받은 Anthropic API 키
+
     public User(String email, String password) {
         this.email = email;
         this.password = password;
+    }
+
+    public void updateAnthropicApiKey(String anthropicApiKey) {
+        this.anthropicApiKey = anthropicApiKey;
     }
 }
