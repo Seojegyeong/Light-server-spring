@@ -147,9 +147,9 @@ public class ClaudeExtractService {
                 });
             }
 
-            // DB에 저장해 ID를 부여 — 단어장 저장 및 중복 추출 시 재사용 가능
+            // saveAndFlush로 즉시 INSERT → unique 제약 위반을 이 블록에서 바로 잡기 위함
             try {
-                Term saved = termRepository.save(new Term(termName, category, description, example, aliases));
+                Term saved = termRepository.saveAndFlush(new Term(termName, category, description, example, aliases));
                 return ExtractedTermResponse.from(saved);
             } catch (DataIntegrityViolationException e) {
                 // 동시 요청으로 이미 저장된 경우 기존 항목 반환
