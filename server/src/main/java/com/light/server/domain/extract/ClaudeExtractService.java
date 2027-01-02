@@ -59,7 +59,7 @@ public class ClaudeExtractService {
             name을 제외한 {category, description, aliases, example} 단일 JSON 객체로만 출력한다.""";
 
     private final TermRepository termRepository;
-    private final ObjectMapper objectMapper;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     // 기사에서 용어를 추출하고, 용어별로 DB 조회 또는 Claude 생성 후 반환
     public List<ExtractedTermResponse> extractTerms(String articleText, String anthropicApiKey) {
