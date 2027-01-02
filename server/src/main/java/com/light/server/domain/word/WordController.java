@@ -54,8 +54,7 @@ public class WordController {
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "삭제 성공"),
             @ApiResponse(responseCode = "401", description = "인증 실패"),
-            @ApiResponse(responseCode = "403", description = "본인 단어장이 아님"),
-            @ApiResponse(responseCode = "404", description = "존재하지 않는 단어")
+            @ApiResponse(responseCode = "404", description = "존재하지 않거나 본인 소유가 아닌 단어")
     })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteWord(
