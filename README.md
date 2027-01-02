@@ -83,24 +83,15 @@ cp .env.example .env
 
 **1. 사용자별 Anthropic API 키 관리**
 
-서버 공용 키 대신 사용자가 본인의 API 키를 등록해 사용하는 구조를 택했습니다.
-DB에 평문으로 저장하면 유출 위험이 있어 AES-256-CBC 방식으로 암호화하고, 복호화에 필요한 IV를 암호문 앞에 붙여 함께 저장합니다.
-요청마다 복호화한 키로 Anthropic 클라이언트를 생성합니다.
+서버 공용 키 대신 사용자가 본인의 API 키를 등록해 사용하는 구조를 택했습니다. DB에 평문으로 저장하면 유출 위험이 있어 AES-256-CBC 방식으로 암호화하고, 복호화에 필요한 IV를 암호문 앞에 붙여 함께 저장합니다. 요청마다 복호화한 키로 Anthropic 클라이언트를 생성합니다.
 
 **2. 용어 추출 2단계 파이프라인**
 
-기사 한 편에서 모든 용어 설명을 한 번에 생성하면 토큰 비용이 크고 응답 파싱이 불안정합니다.
-1단계에서 용어 이름 목록만 추출하고, 2단계에서 용어별로 DB 조회 → 없으면 설명 생성 순으로 처리해 불필요한 AI 호출을 줄였습니다.
+기사 한 편에서 모든 용어 설명을 한 번에 생성하면 토큰 비용이 크고 응답 파싱이 불안정합니다. 1단계에서 용어 이름 목록만 추출하고, 2단계에서 용어별로 DB 조회 → 없으면 설명 생성 순으로 처리해 불필요한 AI 호출을 줄였습니다.
 
 **3. 동시 요청 시 용어 중복 저장 방지**
 
-같은 용어가 동시에 요청되면 AI 생성 후 INSERT가 두 번 일어나 중복 저장될 수 있습니다.
-`saveAndFlush()`로 즉시 flush해 unique 제약 위반을 트랜잭션 내부에서 잡고, `DataIntegrityViolationException` 발생 시 기존 항목을 조회해 반환하도록 처리했습니다.
-
-**4. Swagger 의존성 충돌 해결**
-
-Anthropic SDK가 `swagger-annotations:2.2.31`을 내부에 포함하고 있어, springdoc이 사용하는 `swagger-annotations-jakarta:2.2.38`의 `$dynamicRef()` 메서드를 찾지 못해 `/v3/api-docs` 접근 시 500 에러가 발생했습니다.
-`build.gradle`에서 Anthropic SDK의 구버전 swagger-annotations를 `exclude` 처리해 해결했습니다.
+같은 용어가 동시에 요청되면 AI 생성 후 INSERT가 두 번 일어나 중복 저장될 수 있습니다. `saveAndFlush()`로 즉시 flush해 unique 제약 위반을 트랜잭션 내부에서 잡고, `DataIntegrityViolationException` 발생 시 기존 항목을 조회해 반환하도록 처리했습니다.
 
 <br>
 
