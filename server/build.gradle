@@ -41,8 +41,10 @@ dependencies {
 	// Swagger UI (/swagger-ui.html)
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0'
 
-	// Claude(Anthropic) API 클라이언트
-	implementation 'com.anthropic:anthropic-java:2.34.0'
+	// Claude(Anthropic) API 클라이언트 — swagger-annotations 구버전 제외 (springdoc과 충돌)
+	implementation('com.anthropic:anthropic-java:2.34.0') {
+		exclude group: 'io.swagger.core.v3', module: 'swagger-annotations'
+	}
 
 	// 테스트
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
